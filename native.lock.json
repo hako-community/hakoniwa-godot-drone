@@ -3,10 +3,10 @@
   "hakodrone": {
     "os": "windows",
     "repo": "hako-community/releases-channel",
-    "tag": "hakodrone-v1.3.1",
-    "version": "1.3.1",
+    "tag": "hakodrone-v1.4.0",
+    "version": "1.4.0",
     "asset": "hakodrone-windows-x86_64.zip",
-    "sha256": "1e6d0f178180dfddbeef770826f40f84e72c9c0780f42460c2512a04fde88fd5",
+    "sha256": "57f7497478deb3933badf20baaa31907326040b2497e61442b7b744ff504ea02",
     "dest": "Plugins/Windows/x86_64",
     "place": {
       "models/courses_drone/": "SimModels/courses_drone"
@@ -15,10 +15,10 @@
   "hakodrone-linux": {
     "os": "linux",
     "repo": "hako-community/releases-channel",
-    "tag": "hakodrone-v1.3.1",
-    "version": "1.3.1",
+    "tag": "hakodrone-v1.4.0",
+    "version": "1.4.0",
     "asset": "hakodrone-linux-x86_64.zip",
-    "sha256": "36eb452b5ce21cc814f3553a48827a2b8d20c2d91a03b4f503820ad8ef6cce06",
+    "sha256": "5d5ec8ad0de79d80974852939c8b0c198059f1656de4d8198c72adc9971d4ed1",
     "dest": "Plugins/Linux/x86_64",
     "place": {
       "models/courses_drone/": "SimModels/courses_drone"

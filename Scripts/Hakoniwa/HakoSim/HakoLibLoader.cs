@@ -185,6 +185,7 @@ namespace Hakoniwa.Core.Utils
             // ロック（native.lock.json）の版と比べる（計画 L-4）。ロックが無い（エクスポート後など）ときは比べない。
             string locked = LockedVersion("hakodrone");
             if (locked == null) return;
+            string fetchScript = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "tools/fetch_native.ps1" : "tools/fetch_native.sh";
             string loaded = HakodroneVersion.Split('+')[0].Split('-')[0];   // "1.0.0-dev+abc" → "1.0.0"
             string pluginDir = PluginDir();
             // ★ Android は名前だけで読む（フォルダが無い）＝ 同梱物を読んでいる
@@ -198,21 +199,33 @@ namespace Hakoniwa.Core.Utils
             else if (loaded != locked)
             {
                 GD.PushWarning($"HakoLibLoader: Plugins の hakodrone（{HakodroneVersion}）がロックの版（{locked}）と違う。" +
-                               "ビルドし直すと tools/fetch_native.ps1 が取り直す。");
+                               $"ビルドし直すと {fetchScript} が取り直す。");
             }
         }
 
-        // native.lock.json（プロジェクトのルート）に書いた版。無ければ null。
+        // native.lock.json（プロジェクトのルート）に書いた、この OS 向けの版。無ければ null。
+        //   ★ 項目は "os"（"windows" ／ "linux"。無ければ "windows"）でどの OS 向けかを決める
+        //     （tools/fetch_native.ps1 ／ fetch_native.sh と同じ規則）。Linux の項目は "hakodrone-linux" のように
+        //     名前が違うので、名前の決め打ちではなく「name で始まり、os がこの OS の項目」を探す。
+        //     "_" で始まる名前は注記として読み飛ばす。
         private static string LockedVersion(string name)
         {
+            string osName = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "windows"
+                          : RuntimeInformation.IsOSPlatform(OSPlatform.Linux) ? "linux" : null;
+            if (osName == null) return null;   // macOS・Android はロックの対象外
             try
             {
                 string lockPath = Path.Combine(Directory.GetCurrentDirectory(), "native.lock.json");
                 if (!File.Exists(lockPath)) return null;
                 using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(lockPath));
-                if (doc.RootElement.TryGetProperty(name, out var e) && e.TryGetProperty("version", out var v))
+                foreach (var p in doc.RootElement.EnumerateObject())
                 {
-                    return v.GetString();
+                    if (p.Name.StartsWith("_") || !p.Name.StartsWith(name)) continue;
+                    if (p.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+                    string entryOs = p.Value.TryGetProperty("os", out var o) && o.ValueKind == System.Text.Json.JsonValueKind.String
+                                   && !string.IsNullOrEmpty(o.GetString()) ? o.GetString().ToLowerInvariant() : "windows";
+                    if (entryOs != osName) continue;
+                    if (p.Value.TryGetProperty("version", out var v)) return v.GetString();
                 }
             }
             catch (Exception e)

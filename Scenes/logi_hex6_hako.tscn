@@ -8,9 +8,10 @@
 ;     （`HAKO_PLANET` を付けなければ地球）。
 ;   ★ GLB の `collision_*` は `.glb.import` の `_subresources` で import から外してある（mars_hex6 と同じ）。
 ;
-; ★★★ **プラントはまだ無い。** logi_hex6 の MJCF（計画の A-P6・任意）か、6 発の PX4 SITL が要る。
-;   それまでは Drone_0 の PDU が来ないので、機体は原点で止まったまま（プロペラも回らない）。
-;   見た目と回転方向の確認は `logi_hex6_viz.tscn -- --selftest` で行う。
+; ★★★ プラントは hakoniwa-mujoco-drone の `models/logi_hex6/`（同じ .blend から blend2mjcf が作った MJCF）。
+;   走らせ方: hakoniwa-mujoco-drone で `VEH=logi_hex6 tools/planet_godot.bash earth`
+;   （★ 推進系は地球の密度で決めてあるので earth 専用。全備 12.1 kg・T/W 2 はどれも仮置き）。
+;   見た目と回転方向だけの確認は `logi_hex6_viz.tscn -- --selftest`（プラント不要）。
 ;
 ; ★★★ ch 番号 = PX4 Hexa-X のモータ番号 − 1（PX4 の既定）。
 ;   ch0..5 = r1（右, CW）, r4（左, CCW）, r3（左前, CW）, r6（右後, CCW）, r2（右前, CCW）, r5（左後, CW）
@@ -222,11 +223,12 @@ mesh = SubResource("Mesh_far")
 
 ; ★★★ **追従カメラ**。固定カメラだと離陸したとたんに豆粒になる。
 ;   ★ 機首は -Z なので **後ろ = +Z**。Origin-01 は差し渡し 1.7 m あるので少し引く。
+;   ★ logi_hex6 は差し渡し 1.6 m（マスト込みの高さ 1.53 m）。Origin-01 より近く（6 m 後ろ・2 m 上）から見る。
 ; ★★★★ 2026-09-13: 追従カメラは planet_chase_camera.gd（機首を回しても機体の後ろから見る・ゲームパッドのデモ用）
 [node name="Camera3D" type="Camera3D" parent="."]
 script = ExtResource("6_gimbal")
 target_path = NodePath("../Drone")
-offset = Vector3(0, 3.2, 12.0)
+offset = Vector3(0, 2.0, 6.0)
 fov = 55.0
 
 [node name="Hakoniwa" type="Node3D" parent="." node_paths=PackedStringArray("hakoObjects")]
@@ -245,9 +247,9 @@ useTouchSensor = false
 
 [node name="RigidBody3D" type="RigidBody3D" parent="Drone"]
 
-; y=0.44 … GLB の原点は推定重心で、足の接地面より 0.44 m 上（MJCF を作るときは spawn_z_m をこれに合わせる）。
+; y=0.46 … GLB の原点は MJCF の body 原点（接地面より 0.44 m ＋ 離陸前のすき間 0.02 m ＝ logi_hex6_meta.json の spawn_z_m）。
 [node name="model" parent="Drone" instance=ExtResource("4_body")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4600, 0)
 
 ; ch 番号 = PX4 のモータ番号 − 1（上の表）。回転の符号は ccw = +1（GLB の extras.rotation_direction と同じ）。
 [node name="Propellers" type="Node3D" parent="Drone"]

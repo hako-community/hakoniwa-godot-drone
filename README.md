@@ -15,6 +15,8 @@ Godot 4 上で動作するオープンソースの**箱庭ドローンシミュ�
 | **複数機体回避** | `Scenes/two_drone_avoid.tscn` | ・2機のドローン（自機・僚機）による近接検知・衝突回避シミュレーション |
 | **AI猫インタラクション** | `Scenes/drone_cat_1.tscn` | ・ドローンを追跡・跳躍攻撃する AI 猫（Cat モジュール）とのインタラクティブ飛行 |
 | **8 発機（drone3）** | `Scenes/drone3_hako.tscn`<br>`Scenes/drone3_viz.tscn` | ・**ロータ 8 発**の大型物流ドローン `drone3` の可視化（`DronePropeller` の N 発対応の実例）<br>・`drone3_hako`: 箱庭 PDU（`Drone/pos`・`Drone/motor`）で外部の物理シミュレータから駆動<br>・`drone3_viz`: 箱庭なしでデモ駆動・ch とロータの対応づけの自動検証（`-- --selftest`） |
+| **6 発ヘキサ（logi_hex6）** | `Scenes/logi_hex6_hako.tscn`<br>`Scenes/logi_hex6_viz.tscn` | ・物流向け 6 発ヘキサ（円弧ガード・荷物箱・風況センサつきのデモ構成）<br>・`_hako`: 箱庭のプラントから駆動／`_viz`: 箱庭なしの表示と `-- --selftest` |
+| **空撮クアッド（shell_quad35）** | `Scenes/shell_quad35_hako.tscn`<br>`Scenes/shell_quad35_viz.tscn` | ・軸距 350 mm の一体シェル機。カメラを上下に傾けられる（`GimbalPitch.cs`・見た目だけ）<br>・`_hako`: 箱庭のプラントから駆動／`_viz`: 箱庭なしの表示と `-- --selftest`・`-- --gimbal-test` |
 
 ---
 
@@ -33,6 +35,17 @@ Godot 4 上で動作するオープンソースの**箱庭ドローンシミュ�
 収録しています。**ロータが 4 発でない機体**を扱う際の実例として利用できます
 （`DronePropeller` の N 発対応・回転方向の個別指定・ch とロータの対応づけの自動検証）。
 詳細は `Models/drone3/README.md`。
+
+`Models/logi_hex6/`（物流向け 6 発ヘキサ）と `Models/shell_quad35/`（軸距 350 mm の空撮クアッド）は、
+image2sim-framework の設定 YAML から生成した GLB です。形を変えるときは YAML を直して作り直し、
+同リポジトリの `scripts/drone_model/deploy_to_godot.py` で配置します（GLB を直接編集しないでください）。
+箱庭で飛ばすときは、hakoniwa-mujoco-drone で次を実行します（Windows では Git Bash で、先に
+`source tools/local_sdk/env_windows.bash`）。
+
+```bash
+VEH=logi_hex6    RADIUS=15 GODOT_ARGS="--resolution 1280x720" tools/planet_godot.bash earth
+VEH=shell_quad35 RADIUS=15 GODOT_ARGS="--resolution 1280x720" tools/planet_godot.bash earth
+```
 
 ---
 
@@ -90,7 +103,7 @@ hakoniwa-godot-drone/
 | 場面 | 箱庭（プラント）が居る | 居ない |
 | :--- | :--- | :--- |
 | `drone_1`・`drone_cat_1`・`sensor_viz` | 箱庭経由で動く（PDU を写す） | **ローカル**で動く（内蔵 FC の `hakodrone.dll`・機体は `courses_drone`）。ゲームパッドかキーボードで操縦（アームはスティックの倒し込み、キーボードは Space） |
-| そのほか（`drone3_hako`・`planet_*`・`deltaquad_hako`・`vtol_quadplane_hako`・`two_drone_avoid`） | 箱庭経由で動く | プラントが立つのを待ち、立ったら自動で繋がる |
+| そのほか（`drone3_hako`・`planet_*`・`deltaquad_hako`・`vtol_quadplane_hako`・`logi_hex6_hako`・`shell_quad35_hako`・`two_drone_avoid`） | 箱庭経由で動く | プラントが立つのを待ち、立ったら自動で繋がる |
 
 * どちらで動くかは、場面の `DroneAvatar` の `enableOfflineMode` で決まります（hakodrone で配っている機体に合う、Origin-01 1 機の場面だけ有効）。
 * 箱庭が居るかは、共有メモリの `mmap-0xff.bin`（`HAKO_CONFIG_PATH` の `core_mmap_path`）と、そこに書かれたマスタの PID が動いているかで判断します。

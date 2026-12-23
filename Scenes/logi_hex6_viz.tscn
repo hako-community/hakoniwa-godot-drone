@@ -1,0 +1,102 @@
+[gd_scene load_steps=8 format=3]
+
+; logi_hex6（物流向けの 6 発ヘキサ・デモ構成）の可視化と回転方向の自己テスト用シーン。
+;   機体の形の正本は image2sim-framework の `config/logi_hex6_demo.yaml`（→ .blend → この GLB）。
+;   標準構成（キャノピーあり・マストなし）は `Models/logi_hex6/logi_hex6.glb`。
+;
+; ★ ch 番号 = PX4 Hexa-X のモータ番号 − 1（PX4 の既定。実機のパラメータが届いたら差し替える）
+;     ch0 = モータ1 = rotor_r1（右）       CW
+;     ch1 = モータ2 = rotor_r4（左）       CCW
+;     ch2 = モータ3 = rotor_r3（左前）     CW
+;     ch3 = モータ4 = rotor_r6（右後）     CCW
+;     ch4 = モータ5 = rotor_r2（右前）     CCW
+;     ch5 = モータ6 = rotor_r5（左後）     CW
+;   spinDirections は +1 = CCW（上から見て）。GLB の rotor_rN_spin の extras.rotation_direction と同じ。
+;
+; ★ このリポジトリの機首は -Z（右 = +X、上 = +Y）。GLB も機首 -Z なので回さずに置く。
+;
+; 使い方（`--` の後ろは DronePropellerDemoDriver の引数）:
+;   Godot --path . res://Scenes/logi_hex6_viz.tscn -- --selftest            … ch → ロータ → 回転方向を自動で確かめて終了
+;   Godot --path . res://Scenes/logi_hex6_viz.tscn -- --screenshot=user://logi_hex6.png --screenshot-at=1 --quit-after=1.5
+;   （`--top-view` で真上から。画面の上 = 機首、右 = 機体の右）
+
+[ext_resource type="Script" path="res://Scripts/Drone/DronePropeller.cs" id="1_prop"]
+[ext_resource type="Script" path="res://Scripts/Drone/DronePropellerDemoDriver.cs" id="2_drv"]
+[ext_resource type="PackedScene" path="res://Models/logi_hex6/logi_hex6_demo.glb" id="3_model"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.32, 0.34, 0.36, 1)
+
+[sub_resource type="PlaneMesh" id="Mesh_ground"]
+material = SubResource("Mat_ground")
+size = Vector2(40, 40)
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+tonemap_mode = 2
+
+[node name="LogiHex6Viz" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+; ★ 機体は白が多いので光は強くしない（白飛びすると殻の形が読めない）
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.768221, -0.504536, 0.394055, 0, 0.615534, 0.78811, -0.640184, -0.605443, 0.472866, 0, 6, 0)
+shadow_enabled = true
+light_energy = 0.8
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_ground")
+
+; 右前・斜め上から（機首 -Z 側）。マスト先端（地上 1.53 m）まで入るように引いている
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(-0.795829, -0.148291, 0.587083, 0, 0.969549, 0.244898, -0.605522, 0.194896, -0.771595, 1.75, 1.45, -2.3)
+fov = 40.0
+
+; 真上から見るカメラ。画面の上 = 機首（-Z）、画面の右 = 機体の右（+X）
+[node name="TopCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 3.6, 0)
+fov = 40.0
+current = false
+
+[node name="LogiHex6" type="Node3D" parent="."]
+
+; y=0.44 … GLB の原点は推定重心で、足の接地面より 0.44 m 上（image2sim の YAML の原点の高さ）
+[node name="model" parent="LogiHex6" instance=ExtResource("3_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+
+[node name="Propellers" type="Node3D" parent="LogiHex6"]
+script = ExtResource("1_prop")
+propellerNodeNames = PackedStringArray("rotor_r1_spin", "rotor_r4_spin", "rotor_r3_spin", "rotor_r6_spin", "rotor_r2_spin", "rotor_r5_spin")
+propellerSearchRoot = NodePath("../model")
+spinDirections = PackedInt32Array(-1, 1, -1, 1, 1, -1)
+enableAudio = false
+maxRotationSpeed = 250.0
+
+[node name="Driver" type="Node3D" parent="." node_paths=PackedStringArray("statusLabel")]
+script = ExtResource("2_drv")
+propellerPath = NodePath("../LogiHex6/Propellers")
+control = 0.6
+sequential = false
+cycleSeconds = 1.0
+selfTest = false
+topCameraPath = NodePath("../TopCamera")
+orbitTargetPath = NodePath("../LogiHex6")
+orbitLookHeight = 0.75
+statusLabel = NodePath("../HUD/Status")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 700.0
+offset_bottom = 40.0
+text = "logi_hex6 viz"

@@ -76,6 +76,12 @@ _subresources={
 },
 "PATH:drone_root/collision_frame_leg_rr": {
 "import/skip_import": true
+},
+"PATH:drone_root/collision_frame_skid_l": {
+"import/skip_import": true
+},
+"PATH:drone_root/collision_frame_skid_r": {
+"import/skip_import": true
 }
 }
 }

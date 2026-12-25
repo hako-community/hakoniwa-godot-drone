@@ -10,7 +10,7 @@
 ;
 ; ★★★ プラントは hakoniwa-mujoco-drone の `models/logi_hex6/`（同じ .blend から blend2mjcf が作った MJCF）。
 ;   走らせ方: hakoniwa-mujoco-drone で `VEH=logi_hex6 tools/planet_godot.bash earth`
-;   （★ 推進系は地球の密度で決めてあるので earth 専用。全備 11.6 kg ＝ 機体 9.0 kg ＋ マスト・風況センサ・荷物箱。推力は 1 発 50 N。荷物箱 2 kg は仮置き）。
+;   （★ 推進系は地球の密度で決めてあるので earth 専用。全備 15.4 kg ＝ 機体 9.0 kg ＋ 電池 3.8 kg ＋ マスト・風況センサ・荷物箱。推力は 1 発 50 N。荷物箱 2 kg は仮置き）。
 ;   見た目と回転方向だけの確認は `logi_hex6_viz.tscn -- --selftest`（プラント不要）。
 ;
 ; ★★★ ch 番号 = PX4 Hexa-X のモータ番号 − 1（PX4 の既定）。
